@@ -2,6 +2,33 @@
 
 A standalone **CanvasXpress ↔ flint-chart parity debugger**.
 
+## ⭐ Quick start (how to run it)
+
+```sh
+cd ~/git/flint-cx-debug
+npm run dev          # → open http://localhost:5274/
+```
+
+That's it. If `npm run dev` complains about missing modules, run `npm install` once first.
+
+This repo is wired to your **local flint checkout** at `~/git/flint-chart` (not the npm
+release), via `"flint-chart": "file:../flint-chart/packages/flint-js"` in `package.json`.
+So it tests whatever is on your checked-out flint branch.
+
+**⚠️ After you change flint source, rebuild the flint package** or this app keeps showing
+the old build:
+
+```sh
+cd ~/git/flint-chart/packages/flint-js
+NODE_OPTIONS=--max-old-space-size=8192 npx tsup     # JS-only rebuild of dist/
+```
+
+(Use `npx tsup`, not `npm run build` — the full build also generates `.d.ts` types, which
+runs out of memory and isn't needed here.) Then restart `npm run dev`.
+
+---
+
+
 For a chosen chart type it renders **every** flint gallery test case at once, each as
 CanvasXpress **beside** a chosen comparison library (Vega-Lite / ECharts / Chart.js /
 Plotly) — the same semantic spec compiled through both backends via the real flint
@@ -25,33 +52,24 @@ This is a decoupled copy of a diagnostic page that lived inside the flint monore
 `flint-chart` npm package** — not the monorepo source — so it survives independently and
 tests whatever `flint-chart` + `canvasxpress` versions you install.
 
-## Run
+## Switching what you test
 
-```sh
-npm install
-npm run dev      # → http://localhost:5274/
-```
+Edit the `flint-chart` line in `package.json`, then re-run `npm install`:
 
-## Pinning versions
+- **Local checkout (current setting):** `"flint-chart": "file:../flint-chart/packages/flint-js"`
+  — tests your working flint branch. Remember to rebuild flint's `dist/` after source
+  changes (see Quick start above). The local package is consumed as its **build output**,
+  not its TypeScript source, so an un-rebuilt change won't show up.
+- **Published release:** `"flint-chart": "^1.1.1"` — tests the npm release instead; no
+  flint checkout or rebuild needed.
 
-The whole point is version control over what you're testing. Edit `package.json`:
+`canvasxpress` (the engine, flint peer-depends `>=74.6.0`) is pinned separately in
+`package.json`. flint-chart bundles its own vega / echarts / plotly / chart.js, so you
+don't pin those.
 
-- `flint-chart` — the flint release under test (CanvasXpress backend lives here)
-- `canvasxpress` — the engine version (flint peer-depends `>=74.6.0`)
-
-flint-chart bundles its own vega / echarts / plotly / chart.js dependencies, so you only
-pin those two plus React.
-
-### Testing an unpublished / local flint build
-
-Point `flint-chart` at a local checkout instead of npm:
-
-```sh
-npm install /path/to/flint-chart/packages/flint-js   # or `npm link`
-```
-
-Note that the local package must be **built** (`dist/`), since this repo consumes the
-package's build output, not its TypeScript source.
+> When pointed at the local checkout, flint's bundled chart libs (vega, echarts, …) resolve
+> through the symlink from the flint monorepo's own `node_modules`, so flint must have had
+> its deps installed (`npm install` at `~/git/flint-chart`).
 
 ## Keeping the chart catalog current
 

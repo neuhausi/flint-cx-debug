@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "canvasxpress": "^74.6.0",
-    "flint-chart": "^1.1.1",
+    "flint-chart": "file:../flint-chart/packages/flint-js",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
